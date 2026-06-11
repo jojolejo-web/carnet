@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carnet de bord - Stage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f0e8;
+      --paper: rgba(255, 251, 246, 0.84);
+      --paper-strong: rgba(255, 251, 246, 0.96);
+      --text: #201915;
+      --muted: #6f6359;
+      --accent: #c15d3d;
+      --accent-soft: rgba(193, 93, 61, 0.12);
+      --line: rgba(32, 25, 21, 0.08);
+      --shadow: 0 24px 60px rgba(57, 35, 23, 0.12);
+      --radius: 28px;
+      --radius-sm: 20px;
+      --max: 1160px;
+      --transition: 700ms cubic-bezier(.2,.7,.2,1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(193, 93, 61, 0.16), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(40, 89, 124, 0.12), transparent 24%),
+        linear-gradient(180deg, #efe4d8 0%, #f8f3ed 38%, #fcfaf7 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(32, 25, 21, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(32, 25, 21, 0.03) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      width: min(calc(100% - 32px), var(--max));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 20;
+      padding-top: 14px;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      background: rgba(255, 251, 246, 0.72);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 12px 24px rgba(43, 25, 14, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent), #e3a06a);
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      box-shadow: 0 10px 24px rgba(193, 93, 61, 0.28);
+    }
+
+    .brand-copy strong,
+    .brand-copy span {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-copy strong {
+      font-size: 0.96rem;
+    }
+
+    .brand-copy span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    nav a {
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      transition: 180ms ease;
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      background: rgba(32, 25, 21, 0.06);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    section {
+      padding: 34px 0;
+    }
+
+    .hero {
+      min-height: calc(100vh - 92px);
+      display: grid;
+      align-items: center;
+      padding-top: 24px;
+    }
+
+    .hero-grid,
+    .intro-grid,
+    .progress-grid,
+    .week-grid,
+    .photo-strip,
+    .week-gallery {
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: stretch;
+    }
+
+    .card,
+    .hero-panel,
+    .progress-card,
+    .week-card,
+    .week-side,
+    .photo-card,
+    .summary-card,
+    .final-card {
+      background: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero-panel,
+    .progress-card,
+    .week-card,
+    .week-side,
+    .photo-card,
+    .summary-card,
+    .final-card {
+      padding: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 32px;
+      height: 1px;
+      background: currentColor;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      line-height: 1.05;
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: clamp(3.4rem, 8vw, 6.5rem);
+      font-weight: 700;
+      letter-spacing: -0.08em;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      letter-spacing: -0.05em;
+      font-weight: 700;
+    }
+
+    .subtitle,
+    .quote,
+    .week-label strong {
+      font-family: "Playfair Display", serif;
+    }
+
+    .subtitle {
+      margin: 16px 0 10px;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      color: #48362c;
+    }
+
+    .hero-panel p,
+    .section-head p,
+    .summary-card p,
+    .progress-card p,
+    .week-card p,
+    .week-side p,
+    .photo-card p,
+    .final-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.72;
+    }
+
+    .hero-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .stat {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(32, 25, 21, 0.06);
+    }
+
+    .stat span {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat strong {
+      font-size: 0.98rem;
+      line-height: 1.45;
+    }
+
+    .hero-visual {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(246, 235, 225, 0.68)),
+        linear-gradient(135deg, rgba(193, 93, 61, 0.12), rgba(40, 89, 124, 0.14));
+    }
+
+    .hero-art {
+      min-height: 300px;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(29, 25, 24, 0.8), rgba(62, 48, 41, 0.26)),
+        linear-gradient(130deg, #3d2f29, #151110);
+    }
+
+    .hero-art::before,
+    .hero-art::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      transform: rotate(-13deg);
+    }
+
+    .hero-art::before {
+      width: 190px;
+      height: 118px;
+      top: 18%;
+      left: 10%;
+    }
+
+    .hero-art::after {
+      width: 220px;
+      height: 150px;
+      right: 8%;
+      bottom: 10%;
+    }
+
+    .hero-ring {
+      position: absolute;
+      right: 24px;
+      bottom: 24px;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 0 0 18px rgba(255, 255, 255, 0.06);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .intro-grid {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .summary-card {
+      min-height: 185px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .summary-card span,
+    .progress-card span,
+    .week-side span,
+    .photo-card span {
+      display: block;
+      color: var(--accent);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .summary-card h3,
+    .progress-card h3,
+    .week-card h3,
+    .week-side h3,
+    .photo-card h3 {
+      font-size: 1.28rem;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .summary-card a {
+      margin-top: 18px;
+      font-weight: 700;
+    }
+
+    .progress-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .progress-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-card::after {
+      content: "";
+      position: absolute;
+      right: -18px;
+      bottom: -22px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(193, 93, 61, 0.16), transparent 68%);
+    }
+
+    .timeline-wrap {
+      position: relative;
+      display: grid;
+      gap: 22px;
+    }
+
+    .timeline-wrap::before {
+      content: "";
+      position: absolute;
+      left: 34px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent), rgba(32, 25, 21, 0.06));
+    }
+
+    .week-grid {
+      grid-template-columns: 140px 1fr 340px;
+      align-items: start;
+      gap: 22px;
+      position: relative;
+    }
+
+    .week-label {
+      position: relative;
+      padding-top: 18px;
+    }
+
+    .week-label::after {
+      content: "";
+      position: absolute;
+      top: 20px;
+      left: 26px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 9px rgba(193, 93, 61, 0.12);
+    }
+
+    .week-label strong {
+      display: block;
+      margin-left: 58px;
+      font-size: 1.4rem;
+      color: #4b342a;
+    }
+
+    .week-label span {
+      display: block;
+      margin: 8px 0 0 58px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .week-card ul,
+    .week-side ul {
+      margin: 14px 0 0;
+      padding-left: 18px;
+      line-height: 1.74;
+    }
+
+    .week-gallery {
+      grid-template-columns: 1fr;
+    }
+
+    .photo-box {
+      min-height: 190px;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      border: 1px solid rgba(32, 25, 21, 0.12);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background:
+        linear-gradient(135deg, rgba(193, 93, 61, 0.08), rgba(40, 89, 124, 0.08)),
+        rgba(255, 251, 246, 0.96);
+    }
+
+    .photo-box img {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center center;
+      padding: 10px;
+    }
+
+    .stage-1 {
+      background:
+        linear-gradient(135deg, rgba(193, 93, 61, 0.12), rgba(40, 89, 124, 0.08)),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55) 16px, rgba(255, 250, 244, 0.88) 16px, rgba(255, 250, 244, 0.88) 32px);
+    }
+
+    .stage-2 {
+      background:
+        radial-gradient(circle at top left, rgba(193, 93, 61, 0.18), transparent 32%),
+        linear-gradient(160deg, rgba(255, 248, 241, 0.96), rgba(244, 233, 224, 0.92));
+    }
+
+    .stage-3 {
+      background:
+        linear-gradient(135deg, rgba(40, 89, 124, 0.14), rgba(255, 255, 255, 0.6)),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.52) 18px, rgba(246, 239, 232, 0.92) 18px, rgba(246, 239, 232, 0.92) 36px);
+    }
+
+    .stage-4 {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(193, 93, 61, 0.16), transparent 26%),
+        linear-gradient(180deg, rgba(255, 251, 246, 0.96), rgba(238, 229, 220, 0.9));
+    }
+
+    .stage-5 {
+      background:
+        linear-gradient(135deg, rgba(25, 23, 22, 0.08), rgba(40, 89, 124, 0.08)),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.48) 14px, rgba(248, 241, 234, 0.92) 14px, rgba(248, 241, 234, 0.92) 28px);
+    }
+
+    .stage-6 {
+      background:
+        radial-gradient(circle at center, rgba(193, 93, 61, 0.14), transparent 35%),
+        linear-gradient(135deg, rgba(255, 249, 243, 0.96), rgba(240, 232, 225, 0.9));
+    }
+
+    .photo-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .quote {
+      font-size: clamp(1.7rem, 3vw, 2.4rem);
+      line-height: 1.22;
+      margin-bottom: 16px;
+    }
+
+    .final-card {
+      background:
+        linear-gradient(135deg, rgba(193, 93, 61, 0.1), rgba(40, 89, 124, 0.08)),
+        rgba(255, 251, 246, 0.96);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px) scale(0.985);
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .delay-1 { transition-delay: 90ms; }
+    .delay-2 { transition-delay: 180ms; }
+    .delay-3 { transition-delay: 270ms; }
+
+    .footer {
+      padding: 18px 0 48px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @media (max-width: 1080px) {
+      .hero-grid,
+      .intro-grid,
+      .summary-grid,
+      .progress-grid,
+      .week-grid,
+      .photo-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        flex-direction: column;
+        align-items: start;
+      }
+
+      .timeline-wrap::before {
+        left: 20px;
+      }
+
+      .week-label {
+        padding-top: 0;
+      }
+
+      .week-label::after {
+        left: 11px;
+        top: 10px;
+      }
+
+      .week-label strong,
+      .week-label span {
+        margin-left: 44px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        position: static;
+      }
+
+      .topbar-inner {
+        flex-direction: column;
+        align-items: start;
+        border-radius: 28px;
+      }
+
+      nav {
+        justify-content: start;
+      }
+
+      .hero-panel,
+      .progress-card,
+      .week-card,
+      .week-side,
+      .photo-card,
+      .summary-card,
+      .final-card {
+        padding: 22px;
+      }
+
+      h1 {
+        font-size: clamp(2.8rem, 16vw, 4.1rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">JL</div>
+        <div class="brand-copy">
+          <strong>Carnet de bord de stage</strong>
+          <span>Station Saint Christophe · premières semaines</span>
+        </div>
+      </div>
+      <nav>
+        <a href="#resume">Résumé</a>
+        <a href="#progression">Progression</a>
+        <a href="#semaines">Semaines</a>
+        <a href="#photos">Photos</a>
+        <a href="#bilan">Bilan</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-grid">
+        <article class="hero-panel reveal visible">
+          <div class="eyebrow">Carnet de bord</div>
+          <h1>Carnet de bord</h1>
+          <div class="subtitle">Progression des premières semaines</div>
+          <p>
+            Cette page sert à montrer l'avancement concret du stage sur les 4 premières semaines :
+            le wireframe, les technologies choisies, les premières pages créées, puis les premières
+            intégrations visibles sur le site.
+          </p>
+          <div class="hero-meta">
+            <div class="stat">
+              <span>Entreprise</span>
+              <strong>Station Saint Christophe</strong>
+            </div>
+            <div class="stat">
+              <span>Projet</span>
+              <strong>Création du site web</strong>
+            </div>
+            <div class="stat">
+              <span>Site</span>
+              <strong><a href="https://www.station-saint-christophe.fr/" target="_blank" rel="noreferrer">station-saint-christophe.fr</a></strong>
+            </div>
+            <div class="stat">
+              <span>Période montrée</span>
+              <strong>Semaines 1 à 4</strong>
+            </div>
+          </div>
+        </article>
+
+        <aside class="card hero-visual reveal delay-1 visible">
+          <div class="hero-art">
+            <div class="hero-ring"></div>
+          </div>
+          <div class="intro-grid">
+            <div class="summary-card">
+              <span>Objectif</span>
+              <h3>Montrer une vraie évolution</h3>
+              <p>On passe d'une idée de site à des écrans, des technos définies et des premières pages visibles.</p>
+            </div>
+            
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="resume">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Résumé</div>
+          <h2>Ce que le carnet doit montrer.</h2>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <article class="summary-card reveal">
+          <div>
+            <span>01</span>
+            <h3>Wireframe</h3>
+            <p>Montrer les premiers schémas de pages et la réflexion sur la structure du site.</p>
+          </div>
+          <a href="#semaines">Voir la semaine 1</a>
+        </article>
+        <article class="summary-card reveal delay-1">
+          <div>
+            <span>02</span>
+            <h3>Technologies utilisées</h3>
+            <p>Présenter les outils choisis pour construire le site et leur rôle dans le projet.</p>
+          </div>
+          <a href="#semaines">Voir la semaine 2</a>
+        </article>
+        <article class="summary-card reveal delay-2">
+          <div>
+            <span>03</span>
+            <h3>Premières pages</h3>
+            <p>Montrer les premiers écrans intégrés comme l'accueil, le catalogue ou le contact.</p>
+          </div>
+          <a href="#semaines">Voir la semaine 3</a>
+        </article>
+        <article class="summary-card reveal delay-3">
+          <div>
+            <span>04</span>
+            <h3>Premières fonctionnalités</h3>
+            <p>Afficher les premiers blocs concrets : navigation, composants, formulaires ou logique.</p>
+          </div>
+          <a href="#semaines">Voir la semaine 4</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="progression">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Vue rapide</div>
+          <h2>Progression en 4 temps.</h2>
+        </div>
+      </div>
+      <div class="progress-grid">
+        <article class="progress-card reveal">
+          <span>Semaine 1</span>
+          <h3>Cadrage et wireframes</h3>
+          <p>Analyse des besoins, premières idées de pages et organisation du futur site.</p>
+        </article>
+        <article class="progress-card reveal delay-1">
+          <span>Semaine 2</span>
+          <h3>Choix des technos</h3>
+          <p>Mise en place de Next.js, React, Tailwind, Prisma et de la structure de projet.</p>
+        </article>
+        <article class="progress-card reveal delay-2">
+          <span>Semaine 3</span>
+          <h3>Premières pages</h3>
+          <p>Début du front-end avec les premiers écrans visibles et les premiers composants.</p>
+        </article>
+        <article class="progress-card reveal delay-3">
+          <span>Semaine 4</span>
+          <h3>Premières intégrations</h3>
+          <p>Amélioration du rendu, ajout des premiers contenus et des premières fonctions utiles.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="semaines">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Semaines</div>
+          <h2>Frise chronologique des premières semaines.</h2>
+        </div>
+      </div>
+
+      <div class="timeline-wrap">
+        <div class="week-grid reveal">
+          <div class="week-label">
+            <strong>S1</strong>
+            <span>Démarrage</span>
+          </div>
+          <article class="week-card">
+            <h3>Compréhension du besoin et wireframes</h3>
+            <p>La première semaine sert à comprendre ce que l'entreprise attend du site et à poser les bases de l'interface.</p>
+            <ul>
+              <li>Échanges sur les besoins du site</li>
+              <li>Analyse des pages à prévoir</li>
+              <li>Création des premiers wireframes</li>
+              <li>Réflexion sur la navigation principale</li>
+            </ul>
+          </article>
+          
+        </div>
+
+        <div class="week-grid reveal delay-1">
+          <div class="week-label">
+            <strong>S2</strong>
+            <span>Setup</span>
+          </div>
+          <article class="week-card">
+            <h3>Mise en place des technologies</h3>
+            <p>La deuxième semaine montre que le projet devient concret techniquement avec le choix de la stack et l'organisation du code.</p>
+            <ul>
+              <li>Installation et configuration de Next.js</li>
+              <li>Utilisation de React pour les composants</li>
+              <li>Choix de Tailwind CSS pour le style</li>
+              <li>Début de la structure des dossiers et de la base Prisma</li>
+            </ul>
+          </article>
+          
+        </div>
+
+        <div class="week-grid reveal delay-2">
+          <div class="week-label">
+            <strong>S3</strong>
+            <span>Pages</span>
+          </div>
+          <article class="week-card">
+            <h3>Création des premières pages</h3>
+            <p>La troisième semaine sert à montrer les premiers résultats visibles à l'écran avec les pages principales du site.</p>
+            <ul>
+              <li>Première page d'accueil</li>
+              <li>Début du catalogue</li>
+              <li>Création de composants réutilisables</li>
+              <li>Début du responsive et de la mise en page</li>
+            </ul>
+          </article>
+          
+        </div>
+
+        <div class="week-grid reveal delay-3">
+          <div class="week-label">
+            <strong>S4</strong>
+            <span>Avancée</span>
+          </div>
+          <article class="week-card">
+            <h3>Premières fonctions et amélioration du rendu</h3>
+            <p>La quatrième semaine peut montrer les premiers éléments plus poussés du site, pas encore finalisé, mais déjà exploitable.</p>
+            <ul>
+              <li>Amélioration du design</li>
+              <li>Ajout de contenus plus réalistes</li>
+              <li>Début des formulaires ou de la logique utilisateur</li>
+              <li>Organisation plus propre du projet</li>
+            </ul>
+          </article>
+          
+        </div>
+      </div>
+    </section>
+
+    <section id="photos">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Photos</div>
+          <h2>Galerie de progression à remplir.</h2>
+        </div>
+      </div>
+      <div class="photo-strip">
+        <article class="photo-card reveal">
+          <div class="photo-box stage-1">
+            <img src="wireFrame.png" alt="Wireframe de la page d'accueil">
+          </div>
+          <span>Semaine 1</span>
+          <h3>Wireframe</h3>
+        </article>
+
+        <article class="photo-card reveal delay-1">
+          <div class="photo-box stage-2">
+            <img src="maquette.png" alt="Maquette Figma du site">
+          </div>
+          <span>Semaine 1</span>
+          <h3>Maquette</h3>
+        </article>
+
+        <article class="photo-card reveal delay-2">
+          <div class="photo-box stage-3">
+            <img src="techno.png" alt="Structure du projet et technologies utilisées">
+          </div>
+          <span>Semaine 2</span>
+          <h3>Technos utilisées</h3>
+        </article>
+
+        <article class="photo-card reveal">
+          <div class="photo-box stage-4">
+            <img src="premierepage.png" alt="Première page intégrée du site">
+          </div>
+          <span>Semaine 3</span>
+          <h3>Première page</h3>
+        </article>
+
+        <article class="photo-card reveal delay-1">
+          <div class="photo-box stage-5">
+            <img src="catalogue.png" alt="Pages du site en cours de création">
+          </div>
+          <span>Semaine 3</span>
+          <h3>Pages en cours</h3>
+        </article>
+
+        <article class="photo-card reveal delay-2">
+          <div class="photo-box stage-6">
+            <img src="foncionnalite.png" alt="Premières fonctionnalités du site">
+          </div>
+          <span>Semaine 4</span>
+          <h3>Premières fonctionnalités</h3>
+        </article>
+      </div>
+    </section>
+
+    
+  </main>
+
+  <footer class="footer shell">
+    Johan Lenfant-Camacho · Carnet de bord de stage · Station Saint Christophe
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16 });
+
+    document.querySelectorAll(".reveal:not(.visible)").forEach((element) => {
+      observer.observe(element);
+    });
+  </script>
+</body>
+</html>
